@@ -3,6 +3,7 @@
  *   ① 「사례 모음 받기」를 누르면 입력 화면(ebook)을 건너뛰고 바로 「사례 모음이 준비됐습니다」(got) 화면 — 서버로 아무것도 보내지 않는다
  *   ② got 화면의 광고성 정보 수신 결과 줄을 뺀다(동의를 받지 않으므로)
  *   ③ 이 탭에 남기는 답 저장 키를 원본과 다르게(starterkit-cis1) — 같은 브라우저에서 원본 키트와 섞이지 않게
+ *   ⑤(12/2 대표 「무료특강 기간 끝났으니까」) 표지의 「부트니스 11월 무료특강 참여 리워드」 표시와 결과·받기 화면의 무료 라이브·리워드 안내 상자를 뺌
  *   글·문항·사례 모음 링크(config.js EBOOKS)는 원본 그대로. 원본을 고치면 이 판은 따로 맞춰야 한다. */
 /* 「인스타 수익화 스타터 키트」(옛 이름 「내 계정 찾기」) 웹 리워드 — 화면 흐름 (2026-11-16 뚝딱이 · MacminiM4)
  * 11/17 한결: 대표 「참여리워드 처음부터 다시 기획해서 완성본 만들어」 → 키트 구성 셋으로 다시 짬
@@ -178,7 +179,7 @@
         return '<div class="cvi"><div class="lb">' + lb + '</div><div><div class="nm">' + nm + '</div><div class="ds">' + ds + '</div></div></div>';
       };
       return '<section class="scr" id="cover"><div class="cv">' +
-        '<div class="cvy"><span class="cvb">' + esc(C.badge || '무료특강방 참여 리워드') + '</span>' +
+        '<div class="cvy">' +   // 수강생판 ⑤ 무료특강 리워드 표시 뺌(12/2 대표 「무료특강 기간 끝났으니까」)
           '<div class="cvs"><div class="cvbox"><div class="cvg"><div class="cvg-in">' +
             '<div class="t1">인스타 수익화</div><div class="t2">스타터</div><div class="t2">키트</div>' +
           '</div></div></div><p class="cvm">질문 12개,<br>3분이면<br>충분해요.</p></div></div>' +
@@ -468,6 +469,7 @@
         : '<div class="soon">이 사례 모음은 준비하고 있습니다. 곧 이 화면에서 받으실 수 있습니다.</div>') + '</div>';
   }
   function liveBox() {
+    return '';   // 수강생판 ⑤ 지난 무료 라이브·리워드 안내 상자 뺌(12/2) — 아래 원본 글은 남겨 둠
     /* 받는 분은 모두 이미 무료특강방에 있다 — 홍보·방 들어가기 없이 「라이브에 꼭, 끝까지 들으면 선물 한 번 더」만(11/16 대표) */
     var what = isSeller() ? '여러분 계정을 어떻게 키워 갈지' : '오늘 정한 주제로 다음에 무엇을 하면 되는지';
     return '<div class="livebox"><div class="k">다음은 무료 라이브입니다</div><div class="d">' + esc(C.live.date) + '</div><div class="t">' + esc(C.live.title) + ' · ' + esc(C.live.who) + '</div>' +
