@@ -77,7 +77,7 @@
           autocomplete: 'tel' },
         /* 휴대폰은 [선택] 항목이라 동의를 따로 받는다(GPT 검토 — 개인정보 보호법 22조). 번호를 적었을 때만 보이고, 그때는 체크해야 넘어간다.
            서버도 이 체크가 없으면 번호를 버리고 신청만 받는다(phoneConsentKey) */
-        { key: 'phoneConsent', type: 'consent', question: '[선택] 휴대폰 번호 수집·이용에 동의하십니까?', label: '동의합니다.',
+        { key: 'phoneConsent', type: 'consent', question: '휴대폰 번호를 남기시려면 수집·이용에 동의해 주세요.', label: '동의합니다.',
           showIf: function (a) { return !!a.phone; }, requiredIf: function (a) { return !!a.phone; },
           err: '휴대폰 번호를 남기시려면 동의해 주세요. 원치 않으시면 번호 칸을 비워 주세요',
           notice: [['1. 목적 :', '알림 신청 확인과 문의 답변 연락'],
