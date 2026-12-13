@@ -71,7 +71,7 @@
     pages: [
       { title: '사시는 곳과 받아 보실 지역', fields: [
         { key: 'addrSido', type: 'choice', label: '지금 사시는 곳 (주민등록 주소)', required: true,
-          hint: '청약에서 해당지역 우선공급은 모집공고일 기준 주민등록 주소와 거주 기간 등 공고마다 정한 요건으로 정해져요. 동\u00b7\u2060번지는 받지 않아요.',
+          hint: '청약에서 해당지역 우선공급은 모집공고일 기준 주민등록 주소와 거주 기간 등 공고마다 정한 요건으로 정해져요. 동이나 번지는 받지 않아요.',
           options: REGIONS.map(function (r) { return { label: r[2], value: r[1] }; }),
           err: '사시는 시·도를 하나 골라 주세요' }
       ].concat(homeFields).concat([
