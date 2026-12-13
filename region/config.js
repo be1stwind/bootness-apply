@@ -5,6 +5,8 @@
    ▣ 지역 값: 아래 REGIONS = region/regions_2026.json = 백엔드 REGION_SIDO. 바뀌면 셋을 같이 고친다(2026-07-01 행정구역 기준).
    ▣ 백엔드 FORMS.region(신청폼_시험/backend.js v31)과 deadline 같게. 휴대폰은 선택 — 서버도 phoneOptional.
    ▣ 동의 문구를 한 글자라도 고치면 consentVersion 을 올린다(서버가 문구 원문과 함께 시트에 적는다).
+   ▣ 12/13 오후 대표 「청약은 관심 지역 보다는 주소지를 물어보는게 맞지 않을까? 어차피 주소지에 따라서 청약할 수 있는 곳이 한정되는거니까」
+     → 「주소지 필수 + 관심 지역 선택」: 1쪽 맨 위 사시는 곳(시·도 하나 → 시·군·구 하나, 동·번지 안 받음) · 관심 지역은 [선택]. 백엔드 v32(addrSido·addrGu)
    ▣ 미리보기: ?preview=1 처음부터 끝까지(보내지 않음) · ?preview=done 끝 화면 · ?preview=closed 마감 화면 */
 (function () {
   /* [화면칸 이름표, 시도 공식 이름, 칩 글자, 시군구] — 세종은 시군구 없이 「세종특별자치시 전체」 */
@@ -29,6 +31,16 @@
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function picked(a, name) { return Object.prototype.toString.call(a.sido) === '[object Array]' && a.sido.indexOf(name) >= 0; }
+  function either(a, name) { return a.addrSido === name || picked(a, name); }   // 사는 곳이든 더 받을 지역이든 그 시도를 골랐으면
+
+  /* 사시는 시·군·구 — 시도마다 칸 하나, 사는 시도로 고른 곳만 보인다. 하나만 고른다(「전체」 없음) */
+  var homeFields = REGIONS.filter(function (r) { return r[3].length; }).map(function (r) {
+    return { key: 'h' + r[0], type: 'choice', noSubmit: true, required: true,
+             label: r[2] + '의 어느 곳에 사세요?',
+             err: '사시는 시·군·구를 하나 골라 주세요',
+             options: r[3],
+             showIf: function (a) { return a.addrSido === r[1]; } };
+  });
 
   /* 시도마다 시군구 칸 하나 — 그 시도를 골랐을 때만 보인다. 맨 앞 「○○ 전체」 */
   var guFields = REGIONS.filter(function (r) { return r[3].length; }).map(function (r) {
@@ -45,29 +57,34 @@
     endpoint: 'https://script.google.com/macros/s/AKfycbxjd7-hFlao-hi2A-kB4Rg1OC1NbCBneBieqWA9lCkKUWk3c1Gv7D3hNlpKf6VloYnF/exec',   // 모든 신청폼 공통 백엔드
     keepDraft: true,
     privacyUrl: 'https://apply.btns.kr/privacy/',
-    consentVersion: 'region-2026-12-13.1',
+    consentVersion: 'region-2026-12-13.2',          // .2 — 주소지(시·군·구) 항목 추가
     deadline: '2027-12-31T23:59:00+09:00',          // 상시 — 백엔드 FORMS.region.deadline 과 같게
     accent:   '#f4d017',
-    docTitle: '관심 지역 청약 알림 메일 신청 · 부트니스',
+    docTitle: '청약 알림 메일 신청 · 부트니스',
     eyebrow:  '부트니스 · 청약 알림 메일',
-    title:    '관심 지역에 새 분양 공고가 뜨면 메일로 알려 드려요',
-    heroLines: ['고르신 지역에 <b>새 분양 공고가 뜬 날</b> 보내 드려요',
+    title:    '사시는 곳에 새 분양 공고가 뜨면 메일로 알려 드려요',
+    heroLines: ['사시는 곳에 <b>새 분양 공고가 뜬 날</b> 보내 드려요',
                 '그 단지 <b>경쟁률·당첨 가점이 나오면</b> 한 번 더',
                 '누구나 무료'],
     previewId: 'RG-SAMPLE00',
 
     pages: [
-      { title: '어느 지역 공고를 받아 보실까요?', fields: [
-        { key: 'sido', type: 'multi', label: '관심 시·도', hint: '여러 곳을 골라도 돼요', required: true,
+      { title: '사시는 곳과 받아 보실 지역', fields: [
+        { key: 'addrSido', type: 'choice', label: '지금 사시는 곳 (주민등록 주소)', required: true,
+          hint: '청약에서 해당지역 우선공급은 모집공고일 기준 주민등록 주소와 거주 기간 등 공고마다 정한 요건으로 정해져요. 동·번지는 받지 않아요.',
           options: REGIONS.map(function (r) { return { label: r[2], value: r[1] }; }),
-          err: '관심 지역을 하나 이상 골라 주세요' },
+          err: '사시는 시·도를 하나 골라 주세요' }
+      ].concat(homeFields).concat([
         { type: 'info', html: function (a) {
-            return picked(a, '전남광주통합특별시') ? '광주·전남은 2026년 7월부터 <b>전남광주통합특별시</b> 한 곳이 됐어요. 광주의 다섯 구와 전남의 시·군이 함께 나와요.' : ''; } },
+            return either(a, '전남광주통합특별시') ? '광주·전남은 2026년 7월부터 <b>전남광주통합특별시</b> 한 곳이 됐어요. 광주의 다섯 구와 전남의 시·군이 함께 나와요.' : ''; } },
         { type: 'info', html: function (a) {
-            return picked(a, '인천광역시') ? '인천은 2026년 7월부터 구가 바뀌었어요. 중구·동구 → <b>제물포구·영종구</b>, 서구 → <b>서해구·검단구</b>.' : ''; } },
+            return either(a, '인천광역시') ? '인천은 2026년 7월부터 구가 바뀌었어요. 중구·동구 → <b>제물포구·영종구</b>, 서구 → <b>서해구·검단구</b>.' : ''; } },
         { type: 'info', html: function (a) {
-            return picked(a, '세종특별자치시') ? '세종은 따로 고르실 곳 없이 <b>세종 전체</b> 공고를 보내 드려요.' : ''; } }
-      ].concat(guFields) },
+            return either(a, '세종특별자치시') ? '세종은 시·군·구가 따로 없어요. <b>세종 전체</b> 공고를 보내 드려요.' : ''; } },
+        { key: 'sido', type: 'multi', label: '더 받아 보실 지역', divider: true,
+          hint: '이사 계획이 있거나 가족이 청약할 지역도 받아 보시려면 골라 주세요. 안 고르셔도 신청돼요.',
+          options: REGIONS.map(function (r) { return { label: r[2], value: r[1] }; }) }
+      ]).concat(guFields) },
 
       { title: '알림 받으실 분', fields: [
         { key: 'name', type: 'text', label: '성함', required: true, maxlength: 30, autocomplete: 'name', err: '성함을 적어 주세요' },
@@ -87,40 +104,55 @@
         /* 동의 칸 — 공문서체(thanks2612·alarm 과 같은 결). 보관 기간은 그만 받기 전까지(최대 3년 — 개인정보처리방침의 마케팅 동의 3년과 같게) */
         { key: 'privacy', type: 'consent', question: '[필수] 개인정보 수집·이용에 동의하십니까?', label: '동의합니다.', required: true, divider: true,
           err: '개인정보 수집·이용에 동의하셔야 알림을 신청하실 수 있습니다',
-          notice: [['1. 목적 :', '고르신 지역의 새 분양 공고와 그 단지의 경쟁률·당첨 가점을 이메일로 보내 드리기, 신청 확인과 문의 답변'],
-                   ['2. 항목 :', '성함, 이메일, 관심 지역'],
+          notice: [['1. 목적 :', '사시는 곳(주민등록 주소지)의 새 분양 공고와 그 단지의 경쟁률·당첨 가점을 이메일로 보내 드리기, 신청 확인과 문의 답변'],
+                   ['2. 항목 :', '성함, 이메일, 주소지(시·도, 시·군·구까지)'],
                    ['3. 보관 기간 :', '알림을 받으시는 동안 보관합니다(최대 3년). 그만 받으시면 신청 정보는 그때 바로 파기하고, 다시 보내지 않도록 수신을 거부하신 기록(이메일 주소와 처리 시각)만 3년간 따로 둡니다.'],
                    ['4. 처리자 :', '부트니스 대표 및 스태프'],
                    ['5. 동의 거부 :', '동의를 거부하실 수 있으며, 거부하시면 알림을 신청하실 수 없습니다.']] },
         { key: 'marketing', type: 'consent', question: '[필수] 광고성 정보(이메일) 수신에 동의하십니까?', label: '동의합니다.', required: true,
           err: '이 알림 메일이 광고성 정보라서, 수신에 동의하셔야 알림을 받으실 수 있습니다',
           notice: [['1. 보내는 곳 :', '부트니스'],
-                   ['2. 보내는 것 :', '고르신 지역의 새 분양 공고(새 공고가 뜬 날)와 그 단지의 경쟁률·당첨 가점(나오는 날) — 이메일'],
+                   ['2. 보내는 것 :', '사시는 곳과 고르신 지역의 새 분양 공고(새 공고가 뜬 날)와 그 단지의 경쟁률·당첨 가점(나오는 날) — 이메일'],
                    ['3. 필수인 까닭 :', '이 알림 메일 자체가 광고성 정보라서, 동의하지 않으시면 보내 드릴 수 없습니다.'],
                    ['4. 표시 :', '메일 제목 앞에 (광고)를 붙이고, 메일마다 맨 아래에 「그만 받기」 링크를 넣습니다.'],
-                   ['5. 그만 받기 :', '언제든 그 링크를 누르시면 바로 멈추고, 신청 정보도 그때 파기합니다.']] }
+                   ['5. 그만 받기 :', '언제든 그 링크를 누르시면 바로 멈추고, 신청 정보도 그때 파기합니다.']] },
+        /* 더 받아 보실 지역도 [선택] 항목이라 따로 동의(v32 GPT 검토 — 개인정보 보호법 16·22조). 1쪽에서 골랐을 때만 보이고 그때는 체크해야 넘어간다.
+           서버도 이 체크가 없으면 관심 지역을 버리고 신청만 받는다(regionsConsentKey) */
+        { key: 'interestConsent', type: 'consent', question: '더 받아 보실 지역을 남기시려면 수집·이용에 동의해 주세요.', label: '동의합니다.',
+          showIf: function (a) { return Object.prototype.toString.call(a.sido) === '[object Array]' && a.sido.length > 0; },
+          requiredIf: function (a) { return Object.prototype.toString.call(a.sido) === '[object Array]' && a.sido.length > 0; },
+          err: '더 받아 보실 지역을 남기시려면 동의해 주세요. 원치 않으시면 1쪽에서 고른 지역을 풀어 주세요',
+          notice: [['1. 목적 :', '고르신 지역의 새 분양 공고와 그 단지의 경쟁률·당첨 가점도 함께 보내 드리기'],
+                   ['2. 항목 :', '더 받아 보실 지역(시·도, 시·군·구)'],
+                   ['3. 보관 기간 :', '알림 신청 정보와 같습니다. 그만 받으시면 그때 파기합니다.'],
+                   ['4. 동의 거부 :', '거부하셔도 사시는 곳 알림은 그대로 받으실 수 있습니다. 그때는 1쪽에서 고른 지역을 풀어 주세요.']] }
       ] }
     ],
 
-    /* 시트 「관심시군구」 — 「시도 시군구」 또는 「시도 전체」. 「전체」를 고르면 그 시도의 낱개는 뺀다(서버도 한 번 더 거른다) */
+    /* 시트 「주소시군구」 — 「시도 시군구」(세종은 「세종특별자치시」) · 「관심시군구」 — 「시도 시군구」 또는 「시도 전체」.
+       「전체」를 고르면 그 시도의 낱개는 뺀다(서버도 한 번 더 거른다). 관심 지역을 안 고르면 빈 목록 */
     computed: function (a) {
-      var out = [];
+      var out = [], home = '';
+      REGIONS.forEach(function (r) {
+        if (a.addrSido !== r[1]) return;
+        home = r[3].length ? (a['h' + r[0]] ? r[1] + ' ' + a['h' + r[0]] : '') : r[1];
+      });
       REGIONS.forEach(function (r) {
         if (!picked(a, r[1])) return;
         var p = a['g' + r[0]] || [];
         if (!r[3].length || !p.length || p.indexOf('전체') >= 0) out.push(r[1] + ' 전체');
         else p.forEach(function (g) { out.push(r[1] + ' ' + g); });
       });
-      return { sigungu: out };
+      return { addrGu: home, sigungu: out };
     },
 
     done: {
       title: '신청됐어요',
-      html: '고르신 지역에 <b>새 분양 공고가 뜬 날</b><br>메일을 보내 드려요.<br>' +
+      html: '사시는 곳과 고르신 지역에<br><b>새 분양 공고가 뜬 날</b> 메일을 보내 드려요.<br>' +
             '그 단지 <b>경쟁률·당첨 가점이 나오면</b><br>한 번 더 보내 드려요.<br>' +
             '새 공고가 없는 날은 메일이 가지 않아요.',
       tail: '좋다·나쁘다 판단이나 추천 없이<br>공고 내용과 숫자만 보내 드려요.<br><br>' +
-            '지역을 바꾸시려면 같은 이메일로<br>다시 신청해 주세요.<br>가장 나중에 고르신 지역으로 보내 드려요.<br><br>' +
+            '이사하셨거나 지역을 바꾸시려면<br>같은 이메일로 다시 신청해 주세요.<br>가장 나중에 쓰신 내용으로 보내 드려요.<br><br>' +
             '그만 받으시려면 메일 맨 아래<br><b>「그만 받기」</b>를 누르세요. 바로 멈춰요.',
       /* 처리 결과 알림(정보통신망법 시행령 62조의2 — 보낸 곳·동의 사실·날짜) — 서버가 준 처리 시각(at)을 그대로 보여 준다 */
       note: function (a, res) {
