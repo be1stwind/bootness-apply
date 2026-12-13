@@ -16,6 +16,10 @@
     · 「왜 그만 받으시나요」를 묻지 않는다
     · 다른 곳으로 문의를 넘기지 않는다 — 여기서 끝낸다
     · 번호가 없어도 「없는 번호입니다」라고 말하지 않는다(남의 번호를 넣어 가입 여부를 캐지 못하게)
+  2026-12-13 뚝딱이 · MacminiM4 — 이메일로도 그만 받기(청약 알림 메일 맨 아래 링크).
+    · 링크 꼴: https://apply.btns.kr/optout/#email=<주소>  — # 뒤라 주소가 서버 기록에 남지 않는다. 주소가 미리 채워져 버튼 한 번이면 끝난다
+    · #email 이 없으면 예전 그대로 휴대폰 칸. 아래 「이메일로 그만 받기」를 눌러도 이메일 칸으로 바뀐다
+    · 이메일로 그만 받으면 청약 알림 신청 줄을 지운다(백엔드 v31 · optoutByEmail 폼만). 카카오톡·문자 소식은 건드리지 않는다
 -->
 <style>
 :root{
@@ -25,7 +29,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);
   font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
-  font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+  font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
 .wrap{max-width:560px;margin:0 auto;padding:24px 16px 48px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .band{height:6px;background:var(--accent)}
@@ -33,10 +37,12 @@ body{margin:0;background:var(--paper);color:var(--ink);
 h1{margin:0 0 6px;font-size:24px;line-height:1.35}
 .lead{margin:0 0 22px;color:var(--sub);font-size:15px}
 label{display:block;font-weight:700;font-size:15px;margin:0 0 8px}
-input[type=tel]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fffdf8;
+input[type=tel],input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fffdf8;
   border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;-webkit-appearance:none;appearance:none}
-input[type=tel]:focus{border-color:var(--ink)}
-.bad input[type=tel]{border-color:var(--err)}
+input[type=tel]:focus,input[type=email]:focus{border-color:var(--ink)}
+.bad input[type=tel],.bad input[type=email]{border-color:var(--err)}
+.swap{margin:16px 2px 0;font-size:14px;text-align:center}
+.swap a{color:var(--sub)}
 .err{display:none;margin:7px 2px 0;color:var(--err);font-size:13.5px}
 .bad .err{display:block}
 button{width:100%;margin-top:18px;font:inherit;font-size:17px;font-weight:700;color:#1e2a33;
@@ -61,16 +67,18 @@ button[disabled]{opacity:.55;cursor:default}
     <div class="band" aria-hidden="true"></div>
     <div class="in">
       <div id="ask">
-        <h1>소식 그만 받기</h1>
-        <p class="lead">부트니스의 강의·특강 소식을 더 받지 않으시려면, 소식을 받으시던 휴대폰 번호를 적어 주세요. 바로 처리됩니다.</p>
+        <h1 id="h">소식 그만 받기</h1>
+        <p class="lead" id="lead">부트니스의 강의·특강 소식을 더 받지 않으시려면, 소식을 받으시던 휴대폰 번호를 적어 주세요. 바로 처리됩니다.</p>
         <form id="f" novalidate>
           <div id="q">
-            <label for="phone">휴대폰 번호</label>
+            <label for="phone" id="lab">휴대폰 번호</label>
             <input type="tel" id="phone" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="01012345678">
+            <input type="email" id="email" maxlength="120" autocomplete="email" placeholder="example@naver.com" hidden>
             <p class="err" id="e">휴대폰 번호를 숫자로만 적어 주세요 (예: 01012345678)</p>
           </div>
           <button type="submit" id="go">그만 받기</button>
         </form>
+        <p class="swap"><a href="#" id="swap">청약 알림 메일을 받으셨나요? 이메일로 그만 받기</a></p>
       </div>
       <!--
         완료 화면은 **무엇을 언제 처리했는지**를 글로 밝힌다 (정보통신망법 제50조 제7항 — 처리 결과를 알려야 한다).
@@ -81,9 +89,9 @@ button[disabled]{opacity:.55;cursor:default}
       <div class="done" id="done">
         <p class="tick">✓</p>
         <h2>처리됐어요</h2>
-        <p><b id="doneNum"></b> 로 가는 강의·특강 소식을 <b>지금부터 보내지 않습니다.</b></p>
+        <p id="doneMsg"><b id="doneNum"></b> 로 가는 강의·특강 소식을 <b>지금부터 보내지 않습니다.</b></p>
         <p class="when" id="doneAt"></p>
-        <p class="retry">혹시 번호를 잘못 적으셨다면 <a href="#" id="again">다시 해 주세요</a>.</p>
+        <p class="retry">혹시 <span id="whatWrong">번호를</span> 잘못 적으셨다면 <a href="#" id="again">다시 해 주세요</a>.</p>
         <p>그동안 함께해 주셔서 고마웠습니다.</p>
       </div>
     </div>
@@ -95,6 +103,40 @@ button[disabled]{opacity:.55;cursor:default}
   var EP = 'https://script.google.com/macros/s/AKfycbxjd7-hFlao-hi2A-kB4Rg1OC1NbCBneBieqWA9lCkKUWk3c1Gv7D3hNlpKf6VloYnF/exec';
   var f = document.getElementById('f'), q = document.getElementById('q'), e = document.getElementById('e');
   var phone = document.getElementById('phone'), go = document.getElementById('go');
+  var email = document.getElementById('email'), byEmail = false;
+  var EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
+  var ERR_PHONE = '휴대폰 번호를 숫자로만 적어 주세요 (예: 01012345678)', ERR_EMAIL = '이메일 주소를 다시 확인해 주세요 (예: example@naver.com)';
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* 이메일 칸으로 바꾸기 — 청약 알림 메일 맨 아래 링크(#email=주소)로 오셨거나 「이메일로 그만 받기」를 누르셨을 때 */
+  function useEmail(on, val) {
+    byEmail = on;
+    document.getElementById('h').textContent = on ? '청약 알림 메일 그만 받기' : '소식 그만 받기';
+    document.getElementById('lead').textContent = on
+      ? '청약 알림 메일을 더 받지 않으시려면, 메일을 받으시던 주소를 확인하고 아래 버튼을 눌러 주세요. 바로 처리됩니다.'
+      : '부트니스의 강의·특강 소식을 더 받지 않으시려면, 소식을 받으시던 휴대폰 번호를 적어 주세요. 바로 처리됩니다.';
+    var lab = document.getElementById('lab');
+    lab.textContent = on ? '이메일 주소' : '휴대폰 번호';
+    lab.setAttribute('for', on ? 'email' : 'phone');
+    phone.hidden = on; email.hidden = !on;
+    if (val != null) email.value = val;
+    document.getElementById('swap').textContent = on ? '카카오톡·문자 소식은 휴대폰 번호로 그만 받기' : '청약 알림 메일을 받으셨나요? 이메일로 그만 받기';
+    e.textContent = on ? ERR_EMAIL : ERR_PHONE;
+    q.classList.remove('bad');
+  }
+  (function () {
+    var m = /(?:^|[#&])email=([^&]*)/.exec(location.hash || '');
+    if (!m) return;
+    var v = '';
+    try { v = decodeURIComponent(m[1].replace(/\+/g, ' ')).trim().slice(0, 120); } catch (x) { v = ''; }
+    useEmail(true, v);
+  })();
+  document.getElementById('swap').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    useEmail(!byEmail, '');
+    (byEmail ? email : phone).focus();
+  });
+  email.addEventListener('input', function () { q.classList.remove('bad'); });
 
   // 「다시 해 주세요」 — 번호를 잘못 적으셨을 때 바로 되돌아온다
   document.getElementById('again').addEventListener('click', function (ev) {
@@ -103,7 +145,7 @@ button[disabled]{opacity:.55;cursor:default}
     document.getElementById('ask').style.display = 'block';
     q.classList.remove('bad');
     go.disabled = false; go.textContent = '그만 받기';
-    phone.value = ''; phone.focus();
+    if (byEmail) { email.value = ''; email.focus(); } else { phone.value = ''; phone.focus(); }
   });
 
   phone.addEventListener('input', function () {
@@ -113,17 +155,27 @@ button[disabled]{opacity:.55;cursor:default}
 
   f.addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var v = phone.value.replace(/\D/g, '');
-    if (!/^01\d{8,9}$/.test(v)) { e.textContent = '휴대폰 번호를 숫자로만 적어 주세요 (예: 01012345678)'; q.classList.add('bad'); phone.focus(); return; }
+    var v = byEmail ? email.value.trim() : phone.value.replace(/\D/g, '');
+    if (byEmail ? (v.length > 120 || !EMAIL_RE.test(v)) : !/^01\d{8,9}$/.test(v)) {
+      e.textContent = byEmail ? ERR_EMAIL : ERR_PHONE; q.classList.add('bad'); (byEmail ? email : phone).focus(); return;
+    }
     go.disabled = true; go.textContent = '처리하는 중…';
+    var sentBy = byEmail;
     // text/plain 으로 보내야 브라우저가 사전 확인(preflight) 없이 바로 보낸다 — 신청폼과 같은 방식
     fetch(EP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ kind: 'optout', phone: v }) })
+                body: JSON.stringify(sentBy ? { kind: 'optout', email: v } : { kind: 'optout', phone: v }) })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) throw new Error('fail');
         // 적으신 번호를 그대로 되비춘다 — 오타를 스스로 알아채시게
-        document.getElementById('doneNum').textContent = v.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+        if (sentBy) {
+          document.getElementById('doneMsg').innerHTML = '<b>' + esc(v) + '</b> 로 가는 청약 알림 메일을 <b>지금부터 보내지 않습니다.</b> 이 주소로 받아 둔 알림 신청 정보도 함께 지웠습니다. 다시 보내지 않도록 주소와 처리 시각만 따로 남겨 둡니다.';
+          document.getElementById('whatWrong').textContent = '주소를';
+        } else {
+          document.getElementById('doneMsg').innerHTML = '<b id="doneNum"></b> 로 가는 강의·특강 소식을 <b>지금부터 보내지 않습니다.</b>';
+          document.getElementById('doneNum').textContent = v.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+          document.getElementById('whatWrong').textContent = '번호를';
+        }
         document.getElementById('doneAt').textContent = j.at ? j.at + ' 에 처리했습니다.' : '';
         document.getElementById('ask').style.display = 'none';
         document.getElementById('done').style.display = 'block';
