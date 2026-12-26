@@ -38,8 +38,8 @@ window.FORM = {
     ['💬', '회원 전용 단톡방', '40만 원', '공부하다, 투자하다 막히는 것을 1년 내내 물어보실 수 있습니다'],
     ['🗣️', '1:1 상담', '100만 원', '한 달에 다섯 분 선착순 · 한 분당 약 3시간 · 추가 비용 없음'],
     ['🏷️', '모든 정규강의 10% 할인', '', '얼리버드 할인을 받으셔도 10% 더 할인'],
-    ['🌱', '정식으로 열기 전 시범강의 먼저 듣기', '', '저렴한 값에 먼저 들으실 수 있습니다'],
-    ['🔒', '멤버십 회원만 듣는 강의', '', '']
+    ['🌱', '정규강의 론칭 전 시범강의 참여 기회', '', '저렴한 값에 먼저 들으실 수 있습니다'],
+    ['🔒', '다른 곳에선 듣지 못하는 부트니스에서만 들을 수 있는 멤버십 전용 강의', '', '']
   ].map(function (r) {
     return '<span style="display:flex;gap:8px;margin-top:10px"><span style="flex:none">' + r[0] + '</span><span style="flex:1;min-width:0"><span style="display:flex;justify-content:space-between;gap:12px"><b>' + r[1] + '</b>' +
       (r[2] ? '<b style="flex:none">' + r[2] + '</b>' : '') + '</span>' + (r[3] ? '<span style="display:block;font-size:.92em">' + r[3] + '</span>' : '') + '</span></span>';
