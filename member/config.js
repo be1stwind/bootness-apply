@@ -18,7 +18,7 @@ window.FORM = {
   formId: 'member2612',
   endpoint: 'https://script.google.com/macros/s/AKfycbxjd7-hFlao-hi2A-kB4Rg1OC1NbCBneBieqWA9lCkKUWk3c1Gv7D3hNlpKf6VloYnF/exec',
   previewId: 'MN2612-SAMPLE00',
-  consentVersion: '2026-12-26.3',
+  consentVersion: '2026-12-26.4',
   keepDraft: true,
   foldNotice: true,
   privacyUrl: 'https://apply.btns.kr/privacy/',
@@ -69,8 +69,8 @@ window.FORM = {
                ['6. 동의 거부 :', '동의를 거부하실 수 있으며, 필수 항목에 동의하지 않으시면 가입 신청이 되지 않습니다.']] },
     /* 12/26 대표 「지난 멤버십 연장? 신규? 신청서 참고해서 성과? 를 익명으로 강의 자료로 쓸 수 있다는 내용 추가해줘」
        — 25년 상·하반기 정기회원 구글폼 문구 를 한 문장으로 줄임(12/26 13시 대표 「자료화 동의 여전히 긴데?」, 늘리지 말 것). 시트엔 「동의문구원문」에 남는다 */
-    { key: 'caseUse', type: 'consent', question: '[상담 및 질의 내용의 자료화]에 동의하시나요?', label: '네, 동의합니다.', required: true,
-      err: '상담 및 질의 내용의 자료화에 동의하셔야 신청하실 수 있습니다',
+    { key: 'caseUse', type: 'consent', question: '[상담 및 질의 내용의 익명 자료화]에 동의하시나요?', label: '네, 동의합니다.', required: true,
+      err: '상담 및 질의 내용의 익명 자료화에 동의하셔야 신청하실 수 있습니다',
       notice: '1:1 상담, 단톡방, 주간브리핑에서 나눈 상담 및 질의 내용은 누구인지 알 수 없게 무기명으로 강의, 책자, 인터뷰 등에 사례로 이용될 수 있습니다.' }
   ] }],
   computed: function (a) { return { amount: won(payAmount(a)), payMethod: '계좌' }; },
