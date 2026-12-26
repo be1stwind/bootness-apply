@@ -20,6 +20,7 @@ window.FORM = {
   previewId: 'MN2612-SAMPLE00',
   consentVersion: '2026-12-26.3',
   keepDraft: true,
+  foldNotice: true,
   privacyUrl: 'https://apply.btns.kr/privacy/',
   deadline: '2026-12-31T23:59:00+09:00',
   accent: '#383839',

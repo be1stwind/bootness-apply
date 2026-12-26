@@ -122,6 +122,8 @@
         var note = !fd.notice ? '' : (Object.prototype.toString.call(fd.notice) === '[object Array]'
           ? '<dl class="agree-note">' + fd.notice.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt> <dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>'
           : '<p class="agree-note">' + fd.notice + '</p>');
+        /* config 의 foldNotice 를 켠 신청서만 동의 내용을 「더보기」 안에 접어 둔다(12/26 대표) */
+        if (note && F.foldNotice) note = '<details class="agree-more"><summary>더보기</summary>' + note + '</details>';
         return open + (fd.question ? '<span class="lbl">' + fd.question + tag(fd) + '</span>' : '') +
           '<label class="consent" for="' + id + '"><input type="checkbox" id="' + id + '" data-key="' + k + '"><span><b>' + lab(fd) + '</b>' +
           (fd.question ? '' : tag(fd)) + '</span></label>' + note + errP(fd, 'margin-left:32px') + '</div>';

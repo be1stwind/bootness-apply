@@ -90,6 +90,12 @@ input:focus,textarea:focus{border-color:var(--ink)}
 .agree-note dt{font-weight:700;color:var(--ink);display:inline}
 .agree-note dd{display:inline;margin:0}
 .agree-note div{margin:1px 0}
+.agree-more{margin:0 0 0 32px}
+.agree-more summary{display:inline-block;padding:8px 12px 8px 0;font-size:14px;color:var(--sub);cursor:pointer}
+.agree-more summary::-webkit-details-marker{display:none}
+.agree-more summary::after{content:' ▾'}
+.agree-more[open] summary::after{content:' ▴'}
+.agree-more .agree-note{margin:2px 0 0}
 
 /* 맨 위 강조 상자(히어로 아래, 신청서 위) — 브랜드 노랑 연한 바탕 */
 .lead-box{background:#fdf0ad;border:2px solid #f4d017;color:var(--ink);border-radius:18px;padding:16px 18px;margin-bottom:14px;font-size:15px;line-height:1.65}
